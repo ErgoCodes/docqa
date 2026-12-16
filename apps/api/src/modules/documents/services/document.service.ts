@@ -16,6 +16,7 @@ export interface DocumentServiceDependencies {
   chunkDeleter: ChunkDeleter;
   responseCache: ResponseCache;
   now?: () => Date;
+  maxPdfPages?: number;
 }
 
 export interface UploadDocumentInput {
@@ -46,8 +47,11 @@ export function createDocumentService(deps: DocumentServiceDependencies): Docume
 
       const { pageCount } = await validatePdf(buffer);
 
-      if (pageCount > MAX_PDF_PAGES) {
-        throw new AppError(DocumentErrors.TOO_MANY_PAGES);
+      if (pageCount > (deps.maxPdfPages ?? MAX_PDF_PAGES)) {
+        throw new AppError(deps.maxPdfPages === undefined ? DocumentErrors.TOO_MANY_PAGES : {
+          ...DocumentErrors.TOO_MANY_PAGES,
+          message: `PDF must not exceed ${deps.maxPdfPages} pages in this demo`,
+        });
       }
 
       const storageKey = buildStorageKey(userId);

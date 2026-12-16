@@ -19,7 +19,7 @@ requisitos se convierte en semanas de trabajo en la dirección equivocada.
 - **Embeddings**: Voyage AI (`voyage-3-lite`, 512 dimensiones).
 - **Base de datos**: MongoDB Atlas con Vector Search.
 - **Caché y límites**: Redis.
-- **Archivos**: MinIO (compatible con S3).
+- **Archivos**: MinIO (compatible con S3) en local; adaptador binario MongoDB opcional para la demo gratuita.
 - **Generación**: Groq (`openai/gpt-oss-120b`).
 - **Calidad**: Vitest, ESLint, GitHub Actions, Docker Compose.
 

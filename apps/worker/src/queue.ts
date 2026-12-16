@@ -11,6 +11,7 @@ export interface ProcessorDependencies {
   documents: DocumentRepository;
   extraction: PdfExtractionService;
   embedAndIndex: EmbedAndIndexChunksService;
+  maxChunks?: number;
 }
 
 export function createProcessor(deps: ProcessorDependencies) {
@@ -36,6 +37,10 @@ export function createProcessor(deps: ProcessorDependencies) {
     const chunks = chunkDocument(pages, documentId, document.userId);
     await job.log(`built ${chunks.length} chunks for document ${documentId}`);
 
+    if (deps.maxChunks !== undefined && chunks.length > deps.maxChunks) {
+      await deps.documents.updateStatus(documentId, 'error', 'PDF exceeds demo text limit');
+      return;
+    }
     await deps.embedAndIndex.run(documentId, chunks);
     await job.log(`finished embedding and indexing document ${documentId}`);
   };

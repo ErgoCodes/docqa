@@ -12,6 +12,7 @@ import { registerDocumentRoutes } from './modules/documents/routes/document.rout
 import { createDocumentService } from './modules/documents/services/document.service.js';
 import { registerHealthRoutes } from './modules/health/routes/health.routes.js';
 import { registerAuth } from './plugins/auth.js';
+import { registerDemoLimits } from './plugins/demo-limits.js';
 import { registerErrorHandler } from './plugins/error-handler.js';
 import { registerMultipart } from './plugins/multipart.js';
 import { createLoggerOptions, registerSecurity } from './plugins/security.js';
@@ -28,8 +29,9 @@ export async function buildServer(options: BuildServerOptions): Promise<FastifyI
 
   registerErrorHandler(app);
   await registerSecurity(app, config);
-  await registerMultipart(app);
+  await registerMultipart(app, config.DEMO_MODE ? 2 * 1024 * 1024 : undefined);
   await registerAuth(app, config);
+  if (dependencies.demoQuota) registerDemoLimits(app, dependencies.demoQuota);
 
   const authService = createAuthService({
     users: dependencies.users,
@@ -47,6 +49,7 @@ export async function buildServer(options: BuildServerOptions): Promise<FastifyI
     ingestionQueue: dependencies.ingestionQueue,
     chunkDeleter: dependencies.chunkDeleter,
     responseCache: dependencies.responseCache,
+    maxPdfPages: config.DEMO_MODE ? 10 : undefined,
   });
 
   const chunkService = createGetChunkService({ chunkReader: dependencies.chunkReader });
@@ -66,7 +69,7 @@ export async function buildServer(options: BuildServerOptions): Promise<FastifyI
 
   await app.register(registerHealthRoutes);
   await app.register(registerAuthRoutes, { service: authService });
-  await app.register(registerDocumentRoutes, { service: documentService });
+  await app.register(registerDocumentRoutes, { service: documentService, demoMode: config.DEMO_MODE });
   await app.register(registerChunkRoutes, { service: chunkService });
   await app.register(registerConversationRoutes, {
     service: conversationService,

@@ -10,9 +10,11 @@ import { DocumentErrors } from '../types/document-errors.js';
 
 export interface DocumentRoutesOptions {
   service: DocumentService;
+  demoMode?: boolean;
 }
 
-export const registerDocumentRoutes: FastifyPluginAsync<DocumentRoutesOptions> = (app, { service }) => {
+export const registerDocumentRoutes: FastifyPluginAsync<DocumentRoutesOptions> = (app, { service, demoMode }) => {
+  const fileTooLarge = demoMode ? { ...DocumentErrors.FILE_TOO_LARGE, message: 'El archivo no puede superar los 2 MB en la demo' } : DocumentErrors.FILE_TOO_LARGE;
   app.post('/documents', { preHandler: app.authenticate }, async (request, reply) => {
     let data;
     try {
@@ -24,7 +26,7 @@ export const registerDocumentRoutes: FastifyPluginAsync<DocumentRoutesOptions> =
         (('code' in err && (err as { code: string }).code === 'FST_REQ_FILE_TOO_LARGE') ||
           ('statusCode' in err && (err as { statusCode: number }).statusCode === 413))
       ) {
-        throw new AppError(DocumentErrors.FILE_TOO_LARGE);
+        throw new AppError(fileTooLarge);
       }
       throw err;
     }
@@ -47,13 +49,13 @@ export const registerDocumentRoutes: FastifyPluginAsync<DocumentRoutesOptions> =
         (('code' in err && (err as { code: string }).code === 'FST_REQ_FILE_TOO_LARGE') ||
           ('statusCode' in err && (err as { statusCode: number }).statusCode === 413))
       ) {
-        throw new AppError(DocumentErrors.FILE_TOO_LARGE);
+        throw new AppError(fileTooLarge);
       }
       throw err;
     }
 
     if (data.file.truncated) {
-      throw new AppError(DocumentErrors.FILE_TOO_LARGE);
+      throw new AppError(fileTooLarge);
     }
 
     const result = await service.upload({

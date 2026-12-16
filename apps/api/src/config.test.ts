@@ -67,3 +67,13 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...validEnv, REDIS_URL: 'http://localhost:6379' })).toThrow();
   });
 });
+
+describe('free demo configuration', () => {
+  it('accepts Mongo storage without MinIO credentials', () => {
+    const env = Object.fromEntries(Object.entries(validEnv).filter(([key]) => !key.startsWith('MINIO_')));
+    const config = loadConfig({ ...env, STORAGE_PROVIDER: 'mongo', DEMO_MODE: 'true' });
+    expect(config.STORAGE_PROVIDER).toBe('mongo');
+    expect(config.DEMO_MODE).toBe(true);
+    expect(() => loadConfig(env)).toThrow(/MINIO_ENDPOINT/);
+  });
+});

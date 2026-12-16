@@ -4,7 +4,7 @@ A RAG assistant for your documents: upload a PDF, ask it questions in plain lang
 
 ## Status
 
-End-to-end working MVP: sign-up and login, PDF upload with background processing, questions over one or several documents with cited answers (click a citation to see the source passage), conversation history, response caching and a per-minute question limit. Pending: choosing where to host a public demo (optional for the MVP). Task board: [DocQA on Notion](https://app.notion.com/p/3e019c33c39081348924d13fbfd11d15).
+End-to-end working MVP: sign-up and login, PDF upload with background processing, questions over one or several documents with cited answers (click a citation to see the source passage), conversation history, response caching and a per-minute question limit. Free public demo deployment configuration is available ([deployment guide](./docs/DEPLOYMENT.md)); live hosting still requires the external accounts and keys. Task board: [DocQA on Notion](https://app.notion.com/p/3e019c33c39081348924d13fbfd11d15).
 
 ## Requirements
 
@@ -36,7 +36,7 @@ Isolation between users and documents (NFR-01) is enforced by the database itsel
 ## Stack
 
 - **Frontend**: React 19.0.0, Vite 6.0.11, TanStack Query 5.65.1, TanStack Router 1.98.6, Tailwind CSS 4.0.3.
-- **API**: Node.js 20.18.0, Fastify 5.2.1, TypeScript 5.7.3, Zod 3.24.1, BullMQ 5.34.6, ioredis 5.4.2, MongoDB driver 6.21.0, MinIO client 8.0.7, pdf-lib 1.17.1, @node-rs/argon2 2.2.1, @fastify/jwt 10.2.2, @fastify/cors 11.3.0, @fastify/helmet 13.1.1.
+- **API**: Node.js 24.24.0, Fastify 5.2.1, TypeScript 5.7.3, Zod 3.24.1, BullMQ 5.34.6, ioredis 5.4.2, MongoDB driver 6.21.0, MinIO client 8.0.7, pdf-lib 1.17.1, @node-rs/argon2 2.2.1, @fastify/jwt 10.2.2, @fastify/cors 11.3.0, @fastify/helmet 13.1.1.
 - **Ingestion worker**: BullMQ 5.34.6, ioredis 5.4.2, MongoDB driver 6.21.0, MinIO client 8.0.7, unpdf 1.8.1 (text extraction), pdf-lib 1.17.1 (structural validation).
 - **Embeddings and LLM**: Voyage AI (`voyage-3-lite`, 512 dimensions), Groq (`openai/gpt-oss-120b`).
 - **Infrastructure and quality**: MongoDB (`mongodb/mongodb-atlas-local:8.0.30`, with Vector Search), Redis, MinIO, Turborepo 2.4.0, Vitest 3.0.5, ESLint 9.19.0, GitHub Actions, Docker Compose, pnpm 12.3.4.
@@ -76,6 +76,10 @@ Isolation between users and documents (NFR-01) is enforced by the database itsel
    ```
 
 > `docker compose up` starts only the infrastructure (MongoDB, Redis, MinIO); `pnpm dev` starts the three apps on top of it. It's two commands, not one. See the decision recorded in [REQUIREMENTS.md, section 10](./REQUIREMENTS.md#10-riesgos-y-decisiones-abiertas).
+
+## Free public demo deployment
+
+See [the deployment guide](./docs/DEPLOYMENT.md) for the zero-cost Vercel + Render + Atlas setup, demo quotas, and limitations. The Docker image runs the API and worker as independently supervised processes. The local MinIO path remains unchanged.
 
 ## Technical decisions
 
