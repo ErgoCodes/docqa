@@ -63,3 +63,9 @@ describe('RedisRateLimiter', () => {
     await expect(limiter.consume('question:user-1')).rejects.toThrow('Rate limit transaction was aborted');
   });
 });
+
+it('fails closed when a Redis command returns an error', async () => {
+  const { redis } = createMockRedis([[new Error('OOM'), null], [null, 0], [null, -1]]);
+  await expect(createRedisRateLimiter(redis, { limit: 20, windowSeconds: 60 }).consume('question:test'))
+    .rejects.toThrow('Rate limit transaction was aborted');
+});

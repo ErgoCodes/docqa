@@ -15,7 +15,7 @@ export function createRedisRateLimiter(redis: Redis, options: RedisRateLimiterOp
       // NX so a burst never extends the window that the first request opened.
       const replies = await redis.multi().incr(redisKey).expire(redisKey, windowSeconds, 'NX').ttl(redisKey).exec();
 
-      if (!replies) {
+      if (!replies || replies.some(([error]) => error !== null)) {
         throw new Error('Rate limit transaction was aborted');
       }
 

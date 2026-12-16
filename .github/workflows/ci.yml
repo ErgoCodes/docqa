@@ -34,6 +34,9 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Production build
+        run: pnpm build
+
       - name: Unit tests
         run: pnpm test
 
@@ -79,3 +82,10 @@ jobs:
         run: pnpm --filter @docqa/worker test:integration
         env:
           MONGODB_TEST_URI: mongodb://localhost:27017/?directConnection=true
+
+  docker:
+    name: Demo container build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t docqa-demo:ci .

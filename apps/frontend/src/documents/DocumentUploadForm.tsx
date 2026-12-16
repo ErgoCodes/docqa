@@ -2,7 +2,7 @@ import * as React from 'react';
 import { HttpError } from '@/api/http-error';
 import { ErrorBanner } from '@/components/ErrorBanner';
 import { Button } from '@/components/ui/button';
-import { validateDocumentFile } from './document-validation';
+import { DEMO_MODE, MAX_FILE_SIZE_MB, validateDocumentFile } from './document-validation';
 import { useDocuments } from './useDocuments';
 
 interface DocumentUploadFormProps {
@@ -144,7 +144,7 @@ export function DocumentUploadForm({ onSuccess, compact = false }: DocumentUploa
               Haz clic o arrastra un archivo PDF
             </p>
             <p className="text-xs text-muted-foreground">
-              Máx. 10 MB, hasta 50 páginas
+              Máx. {MAX_FILE_SIZE_MB} MB, hasta {DEMO_MODE ? 10 : 50} páginas
             </p>
           </div>
         )}

@@ -1,0 +1,45 @@
+services:
+  - type: keyvalue
+    name: docqa-demo-redis
+    plan: free
+    region: oregon
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+  - type: web
+    name: docqa-demo-api
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_PORT
+        value: "10000"
+      - key: API_HOST
+        value: "0.0.0.0"
+      - key: STORAGE_PROVIDER
+        value: mongo
+      - key: DEMO_MODE
+        value: "true"
+      - key: WORKER_CONCURRENCY
+        value: "1"
+      - key: RATE_LIMIT_QUESTIONS_PER_MINUTE
+        value: "5"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: docqa-demo-redis
+          property: connectionString
+      - key: CORS_ORIGIN
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: VOYAGE_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false

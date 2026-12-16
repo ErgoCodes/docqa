@@ -10,6 +10,7 @@ const processor = createProcessor({
   documents: dependencies.documents,
   extraction: dependencies.extraction,
   embedAndIndex: dependencies.embedAndIndex,
+  maxChunks: config.DEMO_MODE ? 50 : undefined,
 });
 
 const connection = new Redis(config.REDIS_URL, { maxRetriesPerRequest: null });
@@ -17,6 +18,7 @@ const worker = new Worker(QUEUE_NAME, processor, { connection, concurrency: conf
 
 worker.on('ready', () => {
   console.log(`worker listening on queue "${QUEUE_NAME}"`);
+  process.send?.('ready');
 });
 
 async function shutdown(): Promise<void> {

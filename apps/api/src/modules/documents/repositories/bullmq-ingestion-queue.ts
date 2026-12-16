@@ -8,7 +8,7 @@ export const INGESTION_QUEUE_NAME = 'ingestion';
 export function createBullmqIngestionQueue(queue: Queue): IngestionQueue {
   return {
     enqueue: async (documentId: string): Promise<void> => {
-      await queue.add('ingest', { documentId });
+      await queue.add('ingest', { documentId }, { removeOnComplete: { count: 50 }, removeOnFail: { count: 50 } });
     },
   };
 }

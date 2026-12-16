@@ -27,6 +27,9 @@ import {
   INGESTION_QUEUE_NAME,
   createBullmqIngestionQueue,
 } from './modules/documents/repositories/bullmq-ingestion-queue.js';
+import { createMongoObjectStorage } from './modules/documents/repositories/mongo-object-storage.js';
+import type { DemoQuota } from './modules/rate-limit/interfaces/demo-quota.js';
+import { createDemoQuota } from './modules/rate-limit/repositories/mongo-demo-quota.js';
 import { createMinioObjectStorage } from './modules/documents/repositories/minio-object-storage.js';
 import { createMongoDocumentRepository } from './modules/documents/repositories/mongo-document.repository.js';
 import type { EmbeddingsProvider } from './modules/embeddings/interfaces/embeddings-provider.js';
@@ -51,6 +54,7 @@ export interface AppDependencies {
   responseCache: ResponseCache;
   questionRateLimiter: RateLimiter;
   hasher: PasswordHasher;
+  demoQuota?: DemoQuota;
   close: () => Promise<void>;
 }
 
@@ -58,8 +62,14 @@ export async function createAppDependencies(config: AppConfig): Promise<AppDepen
   const { client, db } = await connectMongo(config.MONGODB_URI);
   await ensureIndexes(db);
 
-  const minioClient = connectMinio(config);
-  await ensureBucket(minioClient, config.MINIO_BUCKET);
+  let objectStorage: ObjectStorage;
+  if (config.STORAGE_PROVIDER === 'mongo') {
+    objectStorage = createMongoObjectStorage(db);
+  } else {
+    const minioClient = connectMinio(config);
+    await ensureBucket(minioClient, config.MINIO_BUCKET);
+    objectStorage = createMinioObjectStorage(minioClient, config.MINIO_BUCKET);
+  }
 
   const redisConnection = new Redis(config.REDIS_URL, { maxRetriesPerRequest: null });
   const bullmqQueue = new Queue(INGESTION_QUEUE_NAME, { connection: redisConnection });
@@ -69,7 +79,8 @@ export async function createAppDependencies(config: AppConfig): Promise<AppDepen
     refreshTokens: createMongoRefreshTokenRepository(db),
     documents: createMongoDocumentRepository(db),
     conversations: createMongoConversationRepository(db),
-    objectStorage: createMinioObjectStorage(minioClient, config.MINIO_BUCKET),
+    objectStorage,
+    demoQuota: config.DEMO_MODE ? createDemoQuota(db) : undefined,
     ingestionQueue: createBullmqIngestionQueue(bullmqQueue),
     chunkDeleter: createMongoChunkDeleter(db),
     chunkReader: createMongoChunkReader(db),
