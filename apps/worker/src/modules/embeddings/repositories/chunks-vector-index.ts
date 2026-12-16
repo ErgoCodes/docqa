@@ -81,7 +81,7 @@ export async function waitForChunksVectorIndex(db: Db): Promise<void> {
   const deadline = Date.now() + 120_000;
   while (Date.now() < deadline) {
     const indexes = await db.collection('chunks').listSearchIndexes(CHUNKS_VECTOR_INDEX_NAME).toArray();
-    if (indexes.some((index) => index.queryable === true)) return;
+    if (indexes.some((index) => 'queryable' in index && index.queryable === true)) return;
     await new Promise<void>((resolve) => setTimeout(resolve, 2000));
   }
   throw new Error('Vector index did not become queryable within 120 seconds');
