@@ -44,7 +44,7 @@ export function MessageBubble({ message, documentsMap }: MessageBubbleProps) {
           <div className="whitespace-pre-wrap break-words leading-relaxed">{message.content}</div>
         ) : (
           <div className="prose prose-sm dark:prose-invert max-w-none break-words leading-relaxed">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+            <ReactMarkdown remarkPlugins={[remarkGfm]} disallowedElements={['img']}>
               {message.content}
             </ReactMarkdown>
           </div>
