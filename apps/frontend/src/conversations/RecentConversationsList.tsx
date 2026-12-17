@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { useAuth } from '@/auth/AuthProvider';
 import { Link } from '@tanstack/react-router';
 import {
   type RecentConversationItem,
@@ -6,17 +7,20 @@ import {
 } from './recent-conversations-store';
 
 export function RecentConversationsList() {
+  const { user } = useAuth();
+  const userId = user?.id;
   const [recents, setRecents] = React.useState<RecentConversationItem[]>([]);
 
   React.useEffect(() => {
-    setRecents(recentConversationsStore.list());
-  }, []);
+    setRecents(userId ? recentConversationsStore.list(userId) : []);
+  }, [userId]);
 
   const handleRemove = (e: React.MouseEvent, id: string) => {
     e.preventDefault();
     e.stopPropagation();
-    recentConversationsStore.remove(id);
-    setRecents(recentConversationsStore.list());
+    if (!userId) return;
+    recentConversationsStore.remove(userId, id);
+    setRecents(recentConversationsStore.list(userId));
   };
 
   if (recents.length === 0) {
