@@ -65,4 +65,14 @@ describe('MessageBubble', () => {
     expect(container.querySelector('script')).toBeNull();
     expect(container.querySelector('img')).toBeNull();
   });
+  it('does not fetch external images emitted by the model', () => {
+    const message: Message = {
+      role: 'assistant',
+      content: '![Untrusted image](https://example.com/pixel.png)',
+      citations: [],
+      createdAt: new Date().toISOString(),
+    };
+    const { container } = render(<MessageBubble message={message} />);
+    expect(container.querySelector('img')).toBeNull();
+  });
 });
